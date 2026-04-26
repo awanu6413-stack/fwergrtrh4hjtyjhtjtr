@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Create Post - SocialSphere</title>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    <style>
+        :root { --fb-blue: #1877f2; --fb-bg: #f0f2f5; --white: #ffffff; --border: #dddfe2; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: var(--fb-bg); display: flex; justify-content: center; }
+        .app-container { width: 100%; max-width: 500px; background: var(--white); min-height: 100vh; display: flex; flex-direction: column; }
+        .post-header { display: flex; align-items: center; justify-content: space-between; padding: 15px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--white); z-index: 100; }
+        .post-btn { background: var(--fb-blue); color: white; border: none; padding: 8px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+        .post-btn:disabled { background: #e4e6eb; color: #bcc0c4; }
+        .content-area { padding: 15px; flex-grow: 1; }
+        .post-input { width: 100%; border: none; outline: none; font-size: 18px; resize: none; min-height: 150px; }
+        .preview-container { width: 100%; margin-top: 15px; display: none; position: relative; }
+        .preview-container img, .preview-container video { width: 100%; border-radius: 8px; }
+        .attachment-bar { padding: 15px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        #fileInput { display: none; }
+        .icon-photo { color: #45bd62; cursor: pointer; font-size: 30px; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="post-header">
+            <h2 style="font-size: 18px;">Create Post</h2>
+            <button class="post-btn" id="postSubmit" disabled>Post</button>
+        </header>
+
+        <div class="content-area">
+            <textarea class="post-input" id="postText" placeholder="What's on your mind, Usman?"></textarea>
+            <div class="preview-container" id="previewBox">
+                <div id="mediaContainer"></div>
+            </div>
+        </div>
+
+        <div class="attachment-bar">
+            <p style="font-weight: 600; color: #65676b;">Add to your post</p>
+            <label for="fileInput"><span class="material-symbols-outlined icon-photo">image</span></label>
+            <input type="file" id="fileInput" accept="image/*,video/*">
+        </div>
+    </div>
+
+    <script>
+        let selectedMedia = null;
+        let mediaType = null;
+
+        const postText = document.getElementById('postText');
+        const postSubmit = document.getElementById('postSubmit');
+        const fileInput = document.getElementById('fileInput');
+
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                mediaType = file.type.startsWith('image') ? 'image' : 'video';
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    selectedMedia = event.target.result;
+                    document.getElementById('previewBox').style.display = 'block';
+                    document.getElementById('mediaContainer').innerHTML = mediaType === 'image' 
+                        ? `<img src="${selectedMedia}">` 
+                        : `<video src="${selectedMedia}" controls></video>`;
+                    postSubmit.disabled = false;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        postText.addEventListener('input', () => {
+            postSubmit.disabled = postText.value.trim().length === 0 && !selectedMedia;
+        });
+
+        postSubmit.addEventListener('click', () => {
+            const posts = JSON.parse(localStorage.getItem('socialPosts')) || [];
+            const newPost = {
+                text: postText.value,
+                media: selectedMedia,
+                type: mediaType,
+                time: new Date().toLocaleString()
+            };
+            posts.push(newPost);
+            localStorage.setItem('socialPosts', JSON.stringify(posts));
+            
+            // Redirect to Timeline Page
+            window.location.href = 'timeline.html'; 
+        });
+    </script>
+</body>
+</html>

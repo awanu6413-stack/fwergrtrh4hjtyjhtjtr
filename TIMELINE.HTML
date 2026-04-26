@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SocialSphere - Timeline</title>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    
+    <style>
+        :root { 
+            --fb-blue: #1877f2; 
+            --fb-bg: #f0f2f5; 
+            --white: #ffffff; 
+            --border: #dddfe2;
+            --text-gray: #65676b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        body { background-color: var(--fb-bg); display: flex; flex-direction: column; align-items: center; }
+
+        /* --- NAVIGATION --- */
+        .main-header {
+            background: var(--white);
+            width: 100%;
+            height: 56px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 16px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .logo { color: var(--fb-blue); font-size: 24px; font-weight: bold; text-decoration: none; }
+
+        /* Center tabs for Desktop */
+        .desktop-tabs {
+            display: none; /* Hidden on mobile */
+            height: 100%;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .nav-tab {
+            width: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+
+        .nav-tab .material-symbols-outlined { font-size: 28px; color: var(--text-gray); }
+
+        .nav-tab.active { border-bottom: 3px solid var(--fb-blue); }
+        .nav-tab.active .material-symbols-outlined { 
+            color: var(--fb-blue); 
+            font-variation-settings: 'FILL' 1; 
+        }
+
+        /* Right side actions */
+        .header-actions { display: flex; align-items: center; gap: 10px; }
+        .create-btn {
+            background: #e4e6eb;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            text-decoration: none;
+            color: black;
+        }
+        .create-btn:hover { background: #d8dadf; }
+
+        /* Mobile Bottom Nav */
+        .mobile-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 500px;
+            background: var(--white);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 1000;
+        }
+
+        .mobile-nav .material-symbols-outlined { color: var(--text-gray); font-size: 28px; }
+        .mobile-nav .active { color: var(--fb-blue); font-variation-settings: 'FILL' 1; }
+
+        /* --- CONTENT --- */
+        .app-container { width: 100%; max-width: 500px; padding: 10px 0 80px 0; }
+
+        .post-card { background: var(--white); margin-top: 10px; padding: 12px 0; box-shadow: 0 1px 2px rgba(0,0,0,0.1); border-radius: 8px; }
+        .post-header { display: flex; align-items: center; gap: 10px; padding: 0 12px 10px; }
+        .post-header img { width: 40px; height: 40px; border-radius: 50%; }
+        .post-content { padding: 0 12px 10px; font-size: 15px; }
+        .post-media { width: 100%; border-top: 1px solid var(--border); display: block; }
+
+        /* --- RESPONSIVENESS --- */
+        @media (min-width: 768px) {
+            .desktop-tabs { display: flex; }
+            .mobile-nav { display: none; }
+            .app-container { max-width: 600px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="main-header">
+        <a href="#" class="logo">f</a>
+
+        <div class="desktop-tabs">
+            <a href="#" class="nav-tab active"><span class="material-symbols-outlined">home</span></a>
+            <a href="#" class="nav-tab"><span class="material-symbols-outlined">group</span></a>
+            <a href="#" class="nav-tab"><span class="material-symbols-outlined">smart_display</span></a>
+            <a href="#" class="nav-tab"><span class="material-symbols-outlined">storefront</span></a>
+        </div>
+
+        <div class="header-actions">
+            <a href="create.html" class="create-btn" title="Create Post">
+                <span class="material-symbols-outlined">add</span>
+            </a>
+           
+        </div>
+    </header>
+
+    <div class="app-container">
+        <div id="newsFeed"></div>
+    </div>
+
+    <nav class="mobile-nav">
+        <span class="material-symbols-outlined active">home</span>
+        <span class="material-symbols-outlined">group</span>
+        <span class="material-symbols-outlined">smart_display</span>
+        <span class="material-symbols-outlined">storefront</span>
+        <span class="material-symbols-outlined">notifications</span>
+    </nav>
+
+    <script>
+        function loadPosts() {
+            const feed = document.getElementById('newsFeed');
+            const posts = JSON.parse(localStorage.getItem('socialPosts')) || [];
+            
+            if (posts.length === 0) {
+                feed.innerHTML = '<p style="text-align:center; margin-top:20px; color:gray;">No posts yet. Click the + button to create one!</p>';
+                return;
+            }
+
+            feed.innerHTML = posts.reverse().map(post => `
+                <div class="post-card">
+                    <div class="post-header">
+                        <img src="https://i.pravatar.cc/100?u=usman">
+                        <div>
+                            <h4 style="font-size:15px;">Usman Awan</h4>
+                            <p style="font-size:12px; color:gray;">${post.time || 'Just now'}</p>
+                        </div>
+                    </div>
+                    <div class="post-content">${post.text}</div>
+                    ${post.media ? (post.type === 'image' ? 
+                        `<img src="${post.media}" class="post-media">` : 
+                        `<video src="${post.media}" class="post-media" controls></video>`) : ''}
+                </div>
+            `).join('');
+        }
+        window.onload = loadPosts;
+    </script>
+</body>
+
+</html>
